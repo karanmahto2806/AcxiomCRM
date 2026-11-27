@@ -22,15 +22,27 @@ AcxiomCRM is a web-based **Customer Relationship Management (CRM)** application 
 
 ## Project Folder Structure
 
-* `AcxiomCRM.sln` — Visual Studio / .NET solution file
-* `AcxiomCRM/Controllers` — MVC controllers for web pages and `Controllers/Api` for REST endpoints
-* `AcxiomCRM/Models` — Database entities (`Customer`, `Lead`, `Opportunity`, `FollowUp`, `ActivityRecord`, `AuditLog`, `ApplicationUser`)
-* `AcxiomCRM/Data` — `ApplicationDbContext`, role/policy constants, `DbInitializer`, and EF Core migrations
-* `AcxiomCRM/Services` — Business rules, validation, scoping, dashboard analytics, reporting, and audit logging
-* `AcxiomCRM/ViewModels` — Models used by Razor pages
-* `AcxiomCRM/DTOs` — Request and response models used by the REST API
-* `AcxiomCRM/Validation` — Custom client/server date validation (`NotInPastDateAttribute`)
-* `AcxiomCRM/Views` & `wwwroot` — Bootstrap 5 Razor views, custom styles, and JavaScript (`Chart.js`, form validation)
+```text
+AcxiomCRM/
+├── AcxiomCRM.sln                  # Visual Studio / .NET solution file
+├── README.md                      # Project documentation & setup guide
+└── AcxiomCRM/                     # Main ASP.NET Core 8 MVC + API project
+    ├── Program.cs                 # App startup, Identity, EF Core, policies, Swagger
+    ├── appsettings.json           # App settings (DB password stored via User Secrets)
+    ├── Controllers/               # Thin MVC controllers
+    │   └── Api/                   # Secured REST API controllers (/api/*)
+    ├── Models/                    # Database entities (Customer, Lead, Opportunity, etc.)
+    ├── Data/                      # ApplicationDbContext, roles, policies, DbInitializer
+    ├── Migrations/                # EF Core MySQL database migrations
+    ├── Services/                  # Business logic, validation, scoping, audit & reports
+    ├── ViewModels/                # UI models passed to Razor views
+    ├── DTOs/                      # Request/response models for REST APIs
+    ├── Validation/                # Custom client/server validators (NotInPastDateAttribute)
+    ├── Views/                     # Bootstrap 5 Razor UI pages
+    └── wwwroot/                   # Static frontend assets
+        ├── css/                   # Custom styles (site.css)
+        └── js/                    # Client validation & Chart.js scripts
+```
 
 ## Getting Started (Step-by-Step)
 
