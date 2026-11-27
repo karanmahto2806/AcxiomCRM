@@ -1,83 +1,98 @@
 # AcxiomCRM
 
-Role-based Customer Relationship Management (CRM) web application built with **ASP.NET Core 8 MVC**, **Entity Framework Core (MySQL)**, **ASP.NET Core Identity**, **Bootstrap 5**, **Chart.js**, and **Swagger/OpenAPI**.
+AcxiomCRM is a web-based **Customer Relationship Management (CRM)** application built with **ASP.NET Core 8 MVC**, **Entity Framework Core**, **MySQL**, and **Bootstrap 5**. It helps sales teams manage customers, track leads, convert prospects into deals, schedule follow-ups, monitor sales pipelines, and review activity reports with role-based access control.
 
----
+## What You Can Do in AcxiomCRM
 
-## Core Features & Security
-- **CRM Modules:** Customers, Leads (with workflow status rules & transactional Lead-to-Customer/Opportunity conversion), Opportunities (weighted pipeline calculation `Amount × Probability / 100`), Follow-Ups (upcoming/overdue tracking), Activities (`Call`, `Meeting`, `Email`, `Task`), User & Role Management, Reports (8 reports + CSV export), and Append-Only Audit Log.
-- **Dashboard Analytics:** 8 role-scoped KPI cards, date filters (`Today`, `This Week`, `This Month`, `Custom Range`, `All Time`), and 3 Chart.js charts (Lead Status, Opportunity Pipeline, Monthly Sales).
-- **3-Level Validation:** Client-side Razor/unobtrusive validation (`Required`, `Email`, `Phone`, `Length`, `Date`, `Numeric`), mandatory server-side validation, and business rules (`Customer` Email/Phone uniqueness & duplicate prevention, `Opportunity` `Amount > 0` / `Probability 0–100` / non-past `ExpectedCloseDate`, non-past `FollowUpDate`).
-- **Security Controls:** ASP.NET Core Identity password hashing, 8+ character complexity policy, 5-attempt account lockout, server-side RBAC + ownership checks, `[AutoValidateAntiforgeryToken]` on MVC POSTs, EF Core parameterized queries, rate-limited `/api/auth/login`, and no hardcoded credentials in source control.
+* **Manage Customers:** Add, search, filter, update, and view customer profiles along with their linked deals, follow-ups, and activities. Duplicate emails and phone numbers are automatically blocked.
+* **Track & Convert Leads:** Capture leads, update their stage (`New` → `Contacted` → `Qualified`), and convert qualified leads directly into a Customer and an Opportunity in one click.
+* **Monitor the Sales Pipeline:** Track opportunities across stages (`Qualification`, `Proposal`, `Negotiation`, `Won`, `Lost`) with probability percentages and weighted revenue calculations.
+* **Schedule Follow-Ups & Activities:** Stay on top of upcoming or overdue follow-ups and log daily `Call`, `Meeting`, `Email`, and `Task` activities.
+* **View Dashboard & Charts:** Track 8 live KPI cards, filter by date (`Today`, `This Week`, `This Month`, `Custom Range`, `All Time`), and view interactive **Chart.js** graphs.
+* **Generate Reports:** View and export CSV reports for Customers, Leads, Follow-Ups, Opportunities, Pipeline, Sales Conversion, User Activity, and Audit Logs.
+* **Keep Data Secure:** Built with ASP.NET Core Identity (password hashing, 8+ character complexity, account lockout after 5 failed logins), CSRF anti-forgery protection, role-based authorization, and an append-only Audit Log.
 
----
+## User Roles
 
-## Architecture
-- `AcxiomCRM/Models` — CRM entities (`Customer`, `Lead`, `Opportunity`, `FollowUp`, `ActivityRecord`, `AuditLog`, `ApplicationUser`, `CrmConstants`)
-- `AcxiomCRM/Data` — `ApplicationDbContext`, `RoleNames`, `Policies`, `DbInitializer`, EF Core migrations
-- `AcxiomCRM/Services` — Business logic, validation, role/ownership scope, audit logging, dashboard analytics, reporting
-- `AcxiomCRM/Validation` — Custom dual client/server validation attributes (`NotInPastDateAttribute`)
-- `AcxiomCRM/ViewModels` — MVC UI view models
-- `AcxiomCRM/DTOs` — REST API request/response DTOs
-- `AcxiomCRM/Controllers` & `Controllers/Api` — Thin MVC controllers and secured REST API controllers
-- `AcxiomCRM/Views`, `wwwroot/css`, `wwwroot/js` — Razor Bootstrap views, styles, and external JS (client validation & Chart.js)
+| Role | What They Can Access |
+| :--- | :--- |
+| **Admin** | Full access to all CRM records, all 8 reports, User & Role Management, and the Audit Log. |
+| **Manager** | Team-wide Customers, Leads, Opportunities, Follow-Ups, Activities, Pipeline, and Management Reports. |
+| **SalesExecutive** | Only their own or assigned Customers, Leads, Opportunities, Follow-Ups, Activities, and personal reports. |
 
----
+## Project Folder Structure
 
-## Prerequisites
-- **.NET 8 SDK** (`8.0.x`)
-- **MySQL 8.0 Server** (running locally on port `3306`)
-- **EF Core CLI tool:**
+* `AcxiomCRM.sln` — Visual Studio / .NET solution file
+* `AcxiomCRM/Controllers` — MVC controllers for web pages and `Controllers/Api` for REST endpoints
+* `AcxiomCRM/Models` — Database entities (`Customer`, `Lead`, `Opportunity`, `FollowUp`, `ActivityRecord`, `AuditLog`, `ApplicationUser`)
+* `AcxiomCRM/Data` — `ApplicationDbContext`, role/policy constants, `DbInitializer`, and EF Core migrations
+* `AcxiomCRM/Services` — Business rules, validation, scoping, dashboard analytics, reporting, and audit logging
+* `AcxiomCRM/ViewModels` — Models used by Razor pages
+* `AcxiomCRM/DTOs` — Request and response models used by the REST API
+* `AcxiomCRM/Validation` — Custom client/server date validation (`NotInPastDateAttribute`)
+* `AcxiomCRM/Views` & `wwwroot` — Bootstrap 5 Razor views, custom styles, and JavaScript (`Chart.js`, form validation)
+
+## Getting Started (Step-by-Step)
+
+### 1. What You Need Installed
+* [.NET 8 SDK](https://dotnet.microsoft.com/download/dotnet/8.0)
+* [MySQL 8.0 Server](https://dev.mysql.com/downloads/mysql/) (running locally on port `3306`)
+* EF Core CLI tool (run once if not installed):
   ```powershell
   dotnet tool install --global dotnet-ef --version "8.*"
   ```
 
----
+### 2. Clone the Repository
+```powershell
+git clone https://github.com/karanmahto2806/AcxiomCRM.git
+cd AcxiomCRM
+```
 
-## Setup & Run (Local Development)
+### 3. Add Your MySQL & Admin Credentials Safely
+Instead of saving passwords inside `appsettings.json`, store them locally using **.NET User Secrets**:
 
-1. **Configure MySQL & Seed Admin Secrets** *(never hard-code credentials in `appsettings.json`)*:
-   ```powershell
-   dotnet user-secrets set "ConnectionStrings:DefaultConnection" "Server=localhost;Port=3306;Database=acxiom_crm;User=YOUR_USER;Password=YOUR_PASSWORD;" --project AcxiomCRM/AcxiomCRM.csproj
-   dotnet user-secrets set "SeedAdmin:Email" "admin@acxiomcrm.local" --project AcxiomCRM/AcxiomCRM.csproj
-   dotnet user-secrets set "SeedAdmin:Password" "YOUR_STRONG_PASSWORD" --project AcxiomCRM/AcxiomCRM.csproj
-   ```
+```powershell
+dotnet user-secrets set "ConnectionStrings:DefaultConnection" "Server=localhost;Port=3306;Database=acxiom_crm;User=YOUR_MYSQL_USER;Password=YOUR_MYSQL_PASSWORD;" --project AcxiomCRM/AcxiomCRM.csproj
+dotnet user-secrets set "SeedAdmin:Email" "admin@acxiomcrm.local" --project AcxiomCRM/AcxiomCRM.csproj
+dotnet user-secrets set "SeedAdmin:Password" "ChooseAStrongPassword@1" --project AcxiomCRM/AcxiomCRM.csproj
+```
 
-2. **Apply EF Core Migrations to MySQL**:
-   ```powershell
-   dotnet ef database update --project AcxiomCRM/AcxiomCRM.csproj
-   ```
+*(Make sure your Admin password has at least 8 characters with uppercase, lowercase, a number, and a symbol.)*
 
-3. **Run the Application**:
-   ```powershell
-   dotnet run --project AcxiomCRM/AcxiomCRM.csproj
-   ```
-   - **Web UI:** `https://localhost:7015` (or `http://localhost:5204`)
-   - **Swagger API Docs (Development):** `/swagger`
+### 4. Create the Database
+Run the EF Core migrations to create the `acxiom_crm` schema and tables in MySQL:
+```powershell
+dotnet ef database update --project AcxiomCRM/AcxiomCRM.csproj
+```
 
----
+### 5. Run the App
+```powershell
+dotnet run --project AcxiomCRM/AcxiomCRM.csproj
+```
 
-## Roles & Access Scope
-- **Admin:** Full administration (Users, Roles, Audit Log, all CRM records & all 8 reports)
-- **Manager:** Team-wide CRM records, sales pipeline, and management/team reports
-- **SalesExecutive:** Assigned/own Customers, Leads, Opportunities, Follow-Ups, Activities, and scoped reports
+Once running, open your browser:
+* **Web App:** `http://localhost:5204` (or `https://localhost:7015`)
+* **Swagger API Explorer:** `http://localhost:5204/swagger`
 
----
+Sign in using the `SeedAdmin` email and password you configured in Step 3, or click **Register** on the login page to create a new `SalesExecutive` account.
 
-## REST API Endpoints
-| Method | Endpoint | Purpose | Access |
+## REST API Overview
+
+All protected API endpoints require authentication and return JSON DTOs (passwords and internal database entities are never exposed).
+
+| Method | Endpoint | Description | Access |
 | :--- | :--- | :--- | :--- |
-| `POST` | `/api/auth/login` | Authenticate user | Public (Rate limited) |
-| `POST` | `/api/auth/logout` | Terminate session | Authenticated |
-| `GET` | `/api/customers` | List/search customers | Authorized (Scoped) |
-| `GET` | `/api/customers/{id}` | Get customer by ID | Authorized (Scoped) |
-| `POST` | `/api/customers` | Create customer | Authorized |
-| `PUT` | `/api/customers/{id}` | Update customer | Authorized (Scoped) |
-| `DELETE` | `/api/customers/{id}` | Delete/deactivate customer | Authorized (Scoped) |
-| `GET` | `/api/leads` | List/filter leads | Authorized (Scoped) |
-| `POST` | `/api/leads` | Create lead | Authorized |
-| `GET` | `/api/opportunities` | List/filter opportunities | Authorized (Scoped) |
-| `POST` | `/api/opportunities` | Create opportunity | Authorized |
-| `GET` | `/api/followups` | List/filter follow-ups | Authorized (Scoped) |
-| `POST` | `/api/followups` | Create follow-up | Authorized |
+| `POST` | `/api/auth/login` | Sign in (rate limited) | Public |
+| `POST` | `/api/auth/logout` | Sign out | Authenticated |
+| `GET` | `/api/customers` | List or search customers | Authorized |
+| `GET` | `/api/customers/{id}` | Get a single customer | Authorized |
+| `POST` | `/api/customers` | Create a new customer | Authorized |
+| `PUT` | `/api/customers/{id}` | Update a customer | Authorized |
+| `DELETE` | `/api/customers/{id}` | Delete or deactivate a customer | Authorized |
+| `GET` | `/api/leads` | List or filter leads | Authorized |
+| `POST` | `/api/leads` | Create a new lead | Authorized |
+| `GET` | `/api/opportunities` | List or filter opportunities | Authorized |
+| `POST` | `/api/opportunities` | Create a new opportunity | Authorized |
+| `GET` | `/api/followups` | List or filter follow-ups | Authorized |
+| `POST` | `/api/followups` | Schedule a new follow-up | Authorized |
 | `GET` | `/api/reports/pipeline` | Stage-wise pipeline summary | Manager / Admin |
