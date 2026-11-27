@@ -1,0 +1,115 @@
+@using AcxiomCRM.Services
+@inject ICurrentUserService CurrentUser
+@model AcxiomCRM.ViewModels.ReportPageViewModel
+@{
+    ViewData["Title"] = "Reports";
+    var reports = new List<(string Key, string Label, bool Allowed)>
+    {
+        ("customer", "Customer Report", true),
+        ("lead", "Lead Report", true),
+        ("followup", "Follow-Up Report", true),
+        ("opportunity", "Opportunity Report", true),
+        ("pipeline", "Pipeline Report", true),
+        ("conversion", "Sales / Conversion", true),
+        ("useractivity", "User Activity", Model.CanViewUserActivity),
+        ("audit", "Audit Report", Model.CanViewAuditReport)
+    };
+}
+
+<div class="d-flex flex-wrap justify-content-between align-items-center mb-3 gap-2">
+    <h2 class="mb-0">Reports</h2>
+    <a asp-action="Export"
+       asp-route-reportType="@Model.ReportType"
+       asp-route-fromDate="@(Model.FromDate?.ToString("yyyy-MM-dd"))"
+       asp-route-toDate="@(Model.ToDate?.ToString("yyyy-MM-dd"))"
+       asp-route-status="@Model.Status"
+       asp-route-ownerId="@Model.OwnerId"
+       asp-route-sortOrder="@Model.SortOrder"
+       class="btn btn-outline-success btn-sm">Export CSV</a>
+</div>
+
+<ul class="nav nav-pills mb-3 flex-wrap gap-1">
+    @foreach (var r in reports.Where(x => x.Allowed))
+    {
+        <li class="nav-item">
+            <a asp-action="Index" asp-route-reportType="@r.Key"
+               class="nav-link btn-sm @(Model.ReportType == r.Key ? "active" : "")">
+                @r.Label
+            </a>
+        </li>
+    }
+</ul>
+
+<form method="get" class="card card-body shadow-sm border-0 mb-3">
+    <input type="hidden" name="reportType" value="@Model.ReportType" />
+    <div class="row g-2 align-items-center">
+        <div class="col-md-2">
+            <input type="date" name="fromDate" value="@(Model.FromDate?.ToString("yyyy-MM-dd"))" class="form-control form-control-sm" title="From Date" />
+        </div>
+        <div class="col-md-2">
+            <input type="date" name="toDate" value="@(Model.ToDate?.ToString("yyyy-MM-dd"))" class="form-control form-control-sm" title="To Date" />
+        </div>
+        <div class="col-md-2">
+            <input type="text" name="status" value="@Model.Status" class="form-control form-control-sm" placeholder="Status (optional)" />
+        </div>
+        @if (CurrentUser.CanViewTeamRecords)
+        {
+            <div class="col-md-3">
+                <select name="ownerId" class="form-select form-select-sm">
+                    <option value="">-- All Owners --</option>
+                    @foreach (var u in Model.OwnerOptions)
+                    {
+                        <option value="@u.Value" selected="@(Model.OwnerId == u.Value)">@u.Text</option>
+                    }
+                </select>
+            </div>
+        }
+        <div class="col-md-1">
+            <select name="sortOrder" class="form-select form-select-sm">
+                <option value="desc" selected="@(Model.SortOrder == "desc")">Newest / High</option>
+                <option value="asc" selected="@(Model.SortOrder == "asc")">Oldest / Low</option>
+            </select>
+        </div>
+        <div class="col-md-2 d-flex gap-1">
+            <button type="submit" class="btn btn-dark btn-sm w-100">Apply</button>
+            <a asp-action="Index" asp-route-reportType="@Model.ReportType" class="btn btn-outline-secondary btn-sm">Reset</a>
+        </div>
+    </div>
+</form>
+
+<div class="card shadow-sm border-0">
+    <div class="table-responsive">
+        <table class="table table-hover align-middle mb-0 small">
+            <thead class="table-light">
+                <tr>
+                    @foreach (var col in Model.Columns)
+                    {
+                        <th>@col</th>
+                    }
+                </tr>
+            </thead>
+            <tbody>
+                @if (!Model.Table.Items.Any())
+                {
+                    <tr>
+                        <td colspan="@Math.Max(1, Model.Columns.Count)" class="text-center text-muted py-4">No records found for this report.</td>
+                    </tr>
+                }
+                else
+                {
+                    @foreach (var row in Model.Table.Items)
+                    {
+                        <tr>
+                            @foreach (var cell in row)
+                            {
+                                <td>@cell</td>
+                            }
+                        </tr>
+                    }
+                }
+            </tbody>
+        </table>
+    </div>
+</div>
+
+<partial name="_Pagination" model="Model.Table" />

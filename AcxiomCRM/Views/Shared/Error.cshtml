@@ -1,0 +1,15 @@
+﻿@model ErrorViewModel
+@{
+    ViewData["Title"] = "Error";
+}
+
+<div class="alert alert-danger mt-4" role="alert">
+    <h4 class="alert-heading">Something went wrong</h4>
+    <p class="mb-2">An unexpected error occurred while processing your request. Please try again or contact support.</p>
+    @if (Model.ShowRequestId)
+    {
+        <small class="text-muted">Reference ID: <code>@Model.RequestId</code></small>
+    }
+    <hr />
+    <a asp-controller="Dashboard" asp-action="Index" class="btn btn-outline-danger btn-sm">Return to Dashboard</a>
+</div>

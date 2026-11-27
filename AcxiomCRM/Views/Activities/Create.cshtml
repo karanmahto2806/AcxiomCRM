@@ -1,0 +1,92 @@
+@using AcxiomCRM.Models
+@using AcxiomCRM.Services
+@inject ICurrentUserService CurrentUser
+@model AcxiomCRM.ViewModels.ActivityFormViewModel
+@{
+    ViewData["Title"] = Model.ActivityId == 0 ? "Log Activity" : "Edit Activity";
+}
+
+<h2 class="mb-3">@ViewData["Title"]</h2>
+
+<div class="card shadow-sm border-0 col-lg-8">
+    <div class="card-body">
+        <form asp-action="@(Model.ActivityId == 0 ? "Create" : "Edit")" method="post">
+            <input type="hidden" asp-for="ActivityId" />
+            <div asp-validation-summary="ModelOnly" class="text-danger mb-3"></div>
+
+            <div class="row g-3">
+                <div class="col-md-4">
+                    <label asp-for="ActivityType" class="form-label"></label>
+                    <select asp-for="ActivityType" class="form-select">
+                        @foreach (var t in CrmConstants.ActivityTypes.All)
+                        {
+                            <option value="@t">@t</option>
+                        }
+                    </select>
+                </div>
+                <div class="col-md-8">
+                    <label asp-for="Subject" class="form-label"></label>
+                    <input asp-for="Subject" class="form-control" />
+                    <span asp-validation-for="Subject" class="text-danger small"></span>
+                </div>
+                <div class="col-md-4">
+                    <label asp-for="ActivityDate" class="form-label"></label>
+                    <input asp-for="ActivityDate" type="datetime-local" asp-format="{0:yyyy-MM-ddTHH:mm}" class="form-control" />
+                    <span asp-validation-for="ActivityDate" class="text-danger small"></span>
+                </div>
+                <div class="col-md-4">
+                    <label asp-for="Status" class="form-label"></label>
+                    <select asp-for="Status" class="form-select">
+                        @foreach (var s in CrmConstants.ActivityStatuses.All)
+                        {
+                            <option value="@s">@s</option>
+                        }
+                    </select>
+                </div>
+                @if (CurrentUser.CanViewTeamRecords)
+                {
+                    <div class="col-md-4">
+                        <label asp-for="AssignedTo" class="form-label"></label>
+                        <select asp-for="AssignedTo" asp-items="Model.UserOptions" class="form-select">
+                            <option value="">-- Select User --</option>
+                        </select>
+                    </div>
+                }
+
+                <div class="col-md-4">
+                    <label asp-for="CustomerId" class="form-label"></label>
+                    <select asp-for="CustomerId" asp-items="Model.CustomerOptions" class="form-select">
+                        <option value="">-- None --</option>
+                    </select>
+                </div>
+                <div class="col-md-4">
+                    <label asp-for="LeadId" class="form-label"></label>
+                    <select asp-for="LeadId" asp-items="Model.LeadOptions" class="form-select">
+                        <option value="">-- None --</option>
+                    </select>
+                </div>
+                <div class="col-md-4">
+                    <label asp-for="OpportunityId" class="form-label"></label>
+                    <select asp-for="OpportunityId" asp-items="Model.OpportunityOptions" class="form-select">
+                        <option value="">-- None --</option>
+                    </select>
+                </div>
+
+                <div class="col-12">
+                    <label asp-for="Description" class="form-label"></label>
+                    <textarea asp-for="Description" rows="3" class="form-control"></textarea>
+                    <span asp-validation-for="Description" class="text-danger small"></span>
+                </div>
+            </div>
+
+            <div class="mt-3">
+                <button type="submit" class="btn btn-primary btn-sm">Save Activity</button>
+                <a asp-action="Index" class="btn btn-outline-secondary btn-sm">Cancel</a>
+            </div>
+        </form>
+    </div>
+</div>
+
+@section Scripts {
+    <partial name="_ValidationScriptsPartial" />
+}

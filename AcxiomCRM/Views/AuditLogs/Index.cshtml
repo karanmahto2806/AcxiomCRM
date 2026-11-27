@@ -1,0 +1,107 @@
+@model AcxiomCRM.ViewModels.AuditLogSearchViewModel
+@{
+    ViewData["Title"] = "Audit Log";
+}
+
+<div class="d-flex justify-content-between align-items-center mb-3">
+    <div>
+        <h2 class="mb-0">Audit Log</h2>
+        <small class="text-muted">Append-only security &amp; business activity trail</small>
+    </div>
+</div>
+
+<form method="get" class="card card-body shadow-sm border-0 mb-3">
+    <div class="row g-2">
+        <div class="col-md-3">
+            <select name="userId" class="form-select form-select-sm">
+                <option value="">-- All Users --</option>
+                @foreach (var u in Model.UserOptions)
+                {
+                    <option value="@u.Value" selected="@(Model.UserId == u.Value)">@u.Text</option>
+                }
+            </select>
+        </div>
+        <div class="col-md-2">
+            <select name="module" class="form-select form-select-sm">
+                <option value="">-- All Modules --</option>
+                @foreach (var m in Model.ModuleOptions)
+                {
+                    <option value="@m" selected="@(Model.Module == m)">@m</option>
+                }
+            </select>
+        </div>
+        <div class="col-md-2">
+            <select name="actionName" class="form-select form-select-sm">
+                <option value="">-- All Actions --</option>
+                @foreach (var a in Model.ActionOptions)
+                {
+                    <option value="@a" selected="@(Model.Action == a)">@a</option>
+                }
+            </select>
+        </div>
+        <div class="col-md-2">
+            <input type="date" name="fromDate" value="@(Model.FromDate?.ToString("yyyy-MM-dd"))" class="form-control form-control-sm" title="From Date" />
+        </div>
+        <div class="col-md-2">
+            <input type="date" name="toDate" value="@(Model.ToDate?.ToString("yyyy-MM-dd"))" class="form-control form-control-sm" title="To Date" />
+        </div>
+        <div class="col-md-1 d-flex gap-1">
+            <button type="submit" class="btn btn-dark btn-sm w-100">Go</button>
+        </div>
+    </div>
+</form>
+
+<div class="card shadow-sm border-0">
+    <div class="table-responsive">
+        <table class="table table-sm table-hover align-middle mb-0 small">
+            <thead class="table-light">
+                <tr>
+                    <th>Timestamp (UTC)</th>
+                    <th>User</th>
+                    <th>Module</th>
+                    <th>Action</th>
+                    <th>Entity / ID</th>
+                    <th>Result</th>
+                    <th>Old Value</th>
+                    <th>New Value</th>
+                    <th>Details / IP</th>
+                </tr>
+            </thead>
+            <tbody>
+                @if (!Model.Results.Items.Any())
+                {
+                    <tr>
+                        <td colspan="9" class="text-center text-muted py-4">No audit entries found.</td>
+                    </tr>
+                }
+                else
+                {
+                    @foreach (var log in Model.Results.Items)
+                    {
+                        <tr>
+                            <td class="text-nowrap">@log.CreatedDate.ToString("yyyy-MM-dd HH:mm:ss")</td>
+                            <td>@log.UserDisplay</td>
+                            <td>@log.Module</td>
+                            <td><span class="badge bg-secondary">@log.Action</span></td>
+                            <td>@log.EntityName @(string.IsNullOrEmpty(log.RecordId) ? "" : $"#{log.RecordId}")</td>
+                            <td>
+                                <span class="badge @(log.Result == "Success" ? "bg-success" : "bg-danger")">@log.Result</span>
+                            </td>
+                            <td class="text-break" style="min-width: 150px; max-width: 240px;">@(log.OldValue ?? "-")</td>
+                            <td class="text-break" style="min-width: 150px; max-width: 240px;">@(log.NewValue ?? "-")</td>
+                            <td class="text-break" style="min-width: 150px; max-width: 240px;">
+                                @(log.Details ?? "-")
+                                @if (!string.IsNullOrEmpty(log.IpAddress))
+                                {
+                                    <div class="text-muted">IP: @log.IpAddress</div>
+                                }
+                            </td>
+                        </tr>
+                    }
+                }
+            </tbody>
+        </table>
+    </div>
+</div>
+
+<partial name="_Pagination" model="Model.Results" />

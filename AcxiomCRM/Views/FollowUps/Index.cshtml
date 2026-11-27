@@ -1,0 +1,120 @@
+@using AcxiomCRM.Models
+@using AcxiomCRM.Services
+@inject ICurrentUserService CurrentUser
+@model AcxiomCRM.ViewModels.FollowUpSearchViewModel
+@{
+    ViewData["Title"] = "Follow-Ups";
+}
+
+<div class="d-flex flex-wrap justify-content-between align-items-center mb-3 gap-2">
+    <div class="d-flex align-items-center gap-2">
+        <h2 class="mb-0">Follow-Ups</h2>
+        <div class="btn-group btn-group-sm">
+            <a asp-action="Index" class="btn @(string.IsNullOrEmpty(Model.ScheduleView) ? "btn-dark" : "btn-outline-dark")">All</a>
+            <a asp-action="Index" asp-route-scheduleView="upcoming" class="btn @(Model.ScheduleView == "upcoming" ? "btn-dark" : "btn-outline-dark")">Upcoming</a>
+            <a asp-action="Index" asp-route-scheduleView="overdue" class="btn @(Model.ScheduleView == "overdue" ? "btn-danger" : "btn-outline-danger")">Overdue</a>
+        </div>
+    </div>
+    <a asp-action="Create" class="btn btn-primary btn-sm">+ Schedule Follow-Up</a>
+</div>
+
+<form method="get" class="card card-body shadow-sm border-0 mb-3">
+    <div class="row g-2 align-items-center">
+        <div class="col-md-3">
+            <input type="text" name="relatedSearch" value="@Model.RelatedSearch" class="form-control form-control-sm" placeholder="Customer, Lead, or Subject" />
+        </div>
+        <div class="col-md-2">
+            <input type="date" name="date" value="@(Model.Date?.ToString("yyyy-MM-dd"))" class="form-control form-control-sm" />
+        </div>
+        <div class="col-md-2">
+            <select name="status" class="form-select form-select-sm">
+                <option value="">-- All Statuses --</option>
+                @foreach (var s in CrmConstants.FollowUpStatuses.All)
+                {
+                    <option value="@s" selected="@(Model.Status == s)">@s</option>
+                }
+            </select>
+        </div>
+        @if (CurrentUser.CanViewTeamRecords)
+        {
+            <div class="col-md-3">
+                <select name="assignedTo" class="form-select form-select-sm">
+                    <option value="">-- All Users --</option>
+                    @foreach (var u in Model.UserOptions)
+                    {
+                        <option value="@u.Value" selected="@(Model.AssignedTo == u.Value)">@u.Text</option>
+                    }
+                </select>
+            </div>
+        }
+        <div class="col-md-2 d-flex gap-1">
+            <button type="submit" class="btn btn-dark btn-sm w-100">Filter</button>
+            <a asp-action="Index" class="btn btn-outline-secondary btn-sm">Reset</a>
+        </div>
+    </div>
+</form>
+
+<div class="card shadow-sm border-0">
+    <div class="table-responsive">
+        <table class="table table-hover align-middle mb-0">
+            <thead class="table-light">
+                <tr>
+                    <th>Date</th>
+                    <th>Subject</th>
+                    <th>Type</th>
+                    <th>Related Record</th>
+                    <th>Status</th>
+                    <th>Assigned To</th>
+                    <th class="text-end">Actions</th>
+                </tr>
+            </thead>
+            <tbody>
+                @if (!Model.Results.Items.Any())
+                {
+                    <tr>
+                        <td colspan="7" class="text-center text-muted py-4">No follow-ups found.</td>
+                    </tr>
+                }
+                else
+                {
+                    @foreach (var item in Model.Results.Items)
+                    {
+                        <tr>
+                            <td>
+                                @item.FollowUpDate.ToString("dd MMM yyyy")
+                                @if (item.IsOverdue)
+                                {
+                                    <span class="badge bg-danger ms-1">Overdue</span>
+                                }
+                            </td>
+                            <td class="fw-semibold">@item.Subject</td>
+                            <td>@item.FollowUpType</td>
+                            <td>@item.RelatedName</td>
+                            <td><span class="badge bg-secondary">@item.Status</span></td>
+                            <td>@item.AssignedUserName</td>
+                            <td class="text-end">
+                                @if (item.Status == CrmConstants.FollowUpStatuses.Planned)
+                                {
+                                    <form asp-action="Complete" asp-route-id="@item.FollowUpId" method="post" class="d-inline">
+                                        <button type="submit" class="btn btn-outline-success btn-sm">Complete</button>
+                                    </form>
+                                }
+                                <a asp-action="Edit" asp-route-id="@item.FollowUpId" class="btn btn-outline-primary btn-sm">Edit</a>
+                                <button type="button"
+                                        class="btn btn-outline-danger btn-sm"
+                                        data-bs-toggle="modal"
+                                        data-bs-target="#confirmDeleteModal"
+                                        data-action="@Url.Action("Delete", "FollowUps", new { id = item.FollowUpId })"
+                                        data-message="Delete follow-up '@item.Subject'?">
+                                    Delete
+                                </button>
+                            </td>
+                        </tr>
+                    }
+                }
+            </tbody>
+        </table>
+    </div>
+</div>
+
+<partial name="_Pagination" model="Model.Results" />

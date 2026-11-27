@@ -1,0 +1,132 @@
+@using AcxiomCRM.Models
+@model AcxiomCRM.ViewModels.OpportunitySearchViewModel
+@{
+    ViewData["Title"] = "Opportunities & Sales Pipeline";
+}
+
+<div class="d-flex flex-wrap justify-content-between align-items-center mb-3 gap-2">
+    <h2 class="mb-0">Opportunities &amp; Sales Pipeline</h2>
+    <a asp-action="Create" class="btn btn-primary btn-sm">+ New Opportunity</a>
+</div>
+
+<div class="row g-2 mb-3">
+    @foreach (var stage in Model.PipelineSummary)
+    {
+        <div class="col">
+            <div class="card shadow-sm border-0 h-100">
+                <div class="card-body py-2 px-3">
+                    <div class="small text-muted">@stage.Stage (@stage.Count)</div>
+                    <div class="fw-bold">@stage.TotalAmount.ToString("N2")</div>
+                    <div class="small text-success">Weighted: @stage.WeightedAmount.ToString("N2")</div>
+                </div>
+            </div>
+        </div>
+    }
+</div>
+
+<form method="get" class="card card-body shadow-sm border-0 mb-3">
+    <div class="row g-2 align-items-center">
+        <div class="col-md-3">
+            <input type="text" name="name" value="@Model.Name" class="form-control form-control-sm" placeholder="Opportunity Name" />
+        </div>
+        <div class="col-md-3">
+            <select name="customerId" class="form-select form-select-sm">
+                <option value="">-- All Customers --</option>
+                @foreach (var c in Model.CustomerOptions)
+                {
+                    <option value="@c.Value" selected="@(Model.CustomerId?.ToString() == c.Value)">@c.Text</option>
+                }
+            </select>
+        </div>
+        <div class="col-md-2">
+            <select name="stage" class="form-select form-select-sm">
+                <option value="">-- All Stages --</option>
+                @foreach (var st in CrmConstants.OpportunityStages.All)
+                {
+                    <option value="@st" selected="@(Model.Stage == st)">@st</option>
+                }
+            </select>
+        </div>
+        <div class="col-md-2">
+            <select name="status" class="form-select form-select-sm">
+                <option value="">-- All Statuses --</option>
+                @foreach (var s in CrmConstants.OpportunityStatuses.All)
+                {
+                    <option value="@s" selected="@(Model.Status == s)">@s</option>
+                }
+            </select>
+        </div>
+        <div class="col-md-2 d-flex gap-1">
+            <button type="submit" class="btn btn-dark btn-sm w-100">Filter</button>
+            <a asp-action="Index" class="btn btn-outline-secondary btn-sm">Reset</a>
+        </div>
+    </div>
+</form>
+
+<div class="card shadow-sm border-0">
+    <div class="table-responsive">
+        <table class="table table-hover align-middle mb-0">
+            <thead class="table-light">
+                <tr>
+                    <th>Opportunity</th>
+                    <th>Customer</th>
+                    <th>Stage</th>
+                    <th>Amount</th>
+                    <th>Prob %</th>
+                    <th>Weighted</th>
+                    <th>Expected Close</th>
+                    <th>Status</th>
+                    <th>Owner</th>
+                    <th class="text-end">Actions</th>
+                </tr>
+            </thead>
+            <tbody>
+                @if (!Model.Results.Items.Any())
+                {
+                    <tr>
+                        <td colspan="10" class="text-center text-muted py-4">No opportunities found.</td>
+                    </tr>
+                }
+                else
+                {
+                    @foreach (var item in Model.Results.Items)
+                    {
+                        <tr>
+                            <td>
+                                <a asp-action="Details" asp-route-id="@item.OpportunityId" class="fw-semibold text-decoration-none">
+                                    @item.OpportunityName
+                                </a>
+                            </td>
+                            <td>@item.CustomerName</td>
+                            <td><span class="badge bg-info text-dark">@item.Stage</span></td>
+                            <td>@item.Amount.ToString("N2")</td>
+                            <td>@item.Probability%</td>
+                            <td class="text-success fw-semibold">@item.WeightedAmount.ToString("N2")</td>
+                            <td>@item.ExpectedCloseDate.ToString("dd MMM yyyy")</td>
+                            <td>
+                                <span class="badge @(item.Status == "Won" ? "bg-success" : item.Status == "Lost" ? "bg-danger" : "bg-primary")">
+                                    @item.Status
+                                </span>
+                            </td>
+                            <td>@item.OwnerName</td>
+                            <td class="text-end">
+                                <a asp-action="Details" asp-route-id="@item.OpportunityId" class="btn btn-outline-secondary btn-sm">Details</a>
+                                <a asp-action="Edit" asp-route-id="@item.OpportunityId" class="btn btn-outline-primary btn-sm">Edit</a>
+                                <button type="button"
+                                        class="btn btn-outline-danger btn-sm"
+                                        data-bs-toggle="modal"
+                                        data-bs-target="#confirmDeleteModal"
+                                        data-action="@Url.Action("Delete", "Opportunities", new { id = item.OpportunityId })"
+                                        data-message="Delete opportunity '@item.OpportunityName'?">
+                                    Delete
+                                </button>
+                            </td>
+                        </tr>
+                    }
+                }
+            </tbody>
+        </table>
+    </div>
+</div>
+
+<partial name="_Pagination" model="Model.Results" />

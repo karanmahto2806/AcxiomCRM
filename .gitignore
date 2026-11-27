@@ -1,0 +1,16 @@
+# .NET build artifacts
+bin/
+obj/
+out/
+
+# Visual Studio / VS Code
+.vs/
+.vscode/
+*.user
+*.suo
+
+# Local secrets & environment-specific configs (never commit DB passwords)
+appsettings.Development.json
+appsettings.Production.json
+*.db
+*.sqlite

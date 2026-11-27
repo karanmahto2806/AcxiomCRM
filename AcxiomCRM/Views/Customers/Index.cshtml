@@ -1,0 +1,92 @@
+@model AcxiomCRM.ViewModels.CustomerSearchViewModel
+@{
+    ViewData["Title"] = "Customers";
+}
+
+<div class="d-flex flex-wrap justify-content-between align-items-center mb-3 gap-2">
+    <h2 class="mb-0">Customers</h2>
+    <a asp-action="Create" class="btn btn-primary btn-sm">+ New Customer</a>
+</div>
+
+<form method="get" class="card card-body shadow-sm border-0 mb-3">
+    <div class="row g-2">
+        <div class="col-md-3">
+            <input type="text" name="name" value="@Model.Name" class="form-control form-control-sm" placeholder="Customer Name" />
+        </div>
+        <div class="col-md-3">
+            <input type="text" name="email" value="@Model.Email" class="form-control form-control-sm" placeholder="Email" />
+        </div>
+        <div class="col-md-2">
+            <input type="text" name="phone" value="@Model.Phone" class="form-control form-control-sm" placeholder="Phone" />
+        </div>
+        <div class="col-md-2">
+            <input type="text" name="company" value="@Model.Company" class="form-control form-control-sm" placeholder="Company" />
+        </div>
+        <div class="col-md-2 d-flex gap-1">
+            <button type="submit" class="btn btn-dark btn-sm w-100">Filter</button>
+            <a asp-action="Index" class="btn btn-outline-secondary btn-sm">Reset</a>
+        </div>
+    </div>
+</form>
+
+<div class="card shadow-sm border-0">
+    <div class="table-responsive">
+        <table class="table table-hover align-middle mb-0">
+            <thead class="table-light">
+                <tr>
+                    <th>Code</th>
+                    <th>Name</th>
+                    <th>Email</th>
+                    <th>Phone</th>
+                    <th>Company</th>
+                    <th>Owner</th>
+                    <th>Status</th>
+                    <th class="text-end">Actions</th>
+                </tr>
+            </thead>
+            <tbody>
+                @if (!Model.Results.Items.Any())
+                {
+                    <tr>
+                        <td colspan="8" class="text-center text-muted py-4">No customers found.</td>
+                    </tr>
+                }
+                else
+                {
+                    @foreach (var item in Model.Results.Items)
+                    {
+                        <tr>
+                            <td><span class="badge bg-light text-dark border">@item.CustomerCode</span></td>
+                            <td>
+                                <a asp-action="Details" asp-route-id="@item.CustomerId" class="fw-semibold text-decoration-none">
+                                    @item.CustomerName
+                                </a>
+                            </td>
+                            <td>@item.Email</td>
+                            <td>@item.Phone</td>
+                            <td>@(item.CompanyName ?? "-")</td>
+                            <td>@item.OwnerName</td>
+                            <td>
+                                <span class="badge @(item.Status == "Active" ? "bg-success" : "bg-secondary")">@item.Status</span>
+                            </td>
+                            <td class="text-end">
+                                <a asp-action="Details" asp-route-id="@item.CustomerId" class="btn btn-outline-secondary btn-sm">Details</a>
+                                <a asp-action="Edit" asp-route-id="@item.CustomerId" class="btn btn-outline-primary btn-sm">Edit</a>
+                                <button type="button"
+                                        class="btn btn-outline-danger btn-sm"
+                                        data-bs-toggle="modal"
+                                        data-bs-target="#confirmDeleteModal"
+                                        data-action="@Url.Action("Delete", "Customers", new { id = item.CustomerId })"
+                                        data-message="Delete customer @item.CustomerName?">
+                                    Delete
+                                </button>
+                            </td>
+                        </tr>
+                    }
+                }
+            </tbody>
+        </table>
+    </div>
+</div>
+
+<partial name="_Pagination" model="Model.Results" />

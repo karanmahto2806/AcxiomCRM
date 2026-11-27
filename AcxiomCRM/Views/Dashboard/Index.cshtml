@@ -1,0 +1,170 @@
+@using System.Text.Json
+@model AcxiomCRM.ViewModels.DashboardViewModel
+@{
+    ViewData["Title"] = "Dashboard";
+    var chartPayload = JsonSerializer.Serialize(new
+    {
+        leadLabels = Model.LeadStatusLabels,
+        leadCounts = Model.LeadStatusCounts,
+        pipelineLabels = Model.PipelineStageLabels,
+        pipelineAmounts = Model.PipelineStageAmounts,
+        monthlyLabels = Model.MonthlySalesLabels,
+        monthlyTotals = Model.MonthlySalesTotals
+    });
+}
+
+<div class="d-flex flex-wrap justify-content-between align-items-center mb-4 gap-2">
+    <div>
+        <h2 class="fw-bold mb-1">Dashboard</h2>
+        <span class="badge bg-primary-subtle text-primary border border-primary-subtle">
+            <i class="bi bi-shield-check me-1"></i>@Model.RoleScopeLabel
+        </span>
+    </div>
+
+    <div class="d-flex flex-wrap align-items-center gap-2">
+        <div class="btn-group btn-group-sm shadow-sm" role="group" aria-label="Dashboard Date Filter">
+            <a asp-action="Index" asp-route-range="today" class="btn @(Model.DateRange == "today" ? "btn-dark" : "btn-white bg-white border")">Today</a>
+            <a asp-action="Index" asp-route-range="week" class="btn @(Model.DateRange == "week" ? "btn-dark" : "btn-white bg-white border")">This Week</a>
+            <a asp-action="Index" asp-route-range="month" class="btn @(Model.DateRange == "month" ? "btn-dark" : "btn-white bg-white border")">This Month</a>
+            <a asp-action="Index" asp-route-range="all" class="btn @(Model.DateRange == "all" ? "btn-dark" : "btn-white bg-white border")">All Time</a>
+        </div>
+
+        <form method="get" class="d-flex align-items-center gap-1">
+            <input type="hidden" name="range" value="custom" />
+            <input type="date" name="fromDate" value="@(Model.FromDate?.ToString("yyyy-MM-dd"))" class="form-control form-control-sm" title="From Date" />
+            <input type="date" name="toDate" value="@(Model.ToDate?.ToString("yyyy-MM-dd"))" class="form-control form-control-sm" title="To Date" />
+            <button type="submit" class="btn btn-outline-primary btn-sm flex-shrink-0">Apply</button>
+        </form>
+    </div>
+</div>
+
+<div class="row g-3 mb-4">
+    <div class="col-xl-3 col-md-4 col-sm-6">
+        <div class="card kpi-card shadow-sm border-0 h-100">
+            <div class="card-body d-flex justify-content-between align-items-center">
+                <div>
+                    <div class="text-muted small fw-semibold">Total Customers</div>
+                    <div class="fs-3 fw-bold mt-1">@Model.TotalCustomers</div>
+                </div>
+                <span class="kpi-icon bg-primary-subtle text-primary"><i class="bi bi-people-fill"></i></span>
+            </div>
+        </div>
+    </div>
+    <div class="col-xl-3 col-md-4 col-sm-6">
+        <div class="card kpi-card kpi-dark shadow-sm border-0 h-100">
+            <div class="card-body d-flex justify-content-between align-items-center">
+                <div>
+                    <div class="text-muted small fw-semibold">Total Leads</div>
+                    <div class="fs-3 fw-bold mt-1">@Model.TotalLeads</div>
+                </div>
+                <span class="kpi-icon bg-secondary-subtle text-dark"><i class="bi bi-funnel-fill"></i></span>
+            </div>
+        </div>
+    </div>
+    <div class="col-xl-3 col-md-4 col-sm-6">
+        <div class="card kpi-card kpi-info shadow-sm border-0 h-100">
+            <div class="card-body d-flex justify-content-between align-items-center">
+                <div>
+                    <div class="text-muted small fw-semibold">Open Leads</div>
+                    <div class="fs-3 fw-bold text-info mt-1">@Model.OpenLeads</div>
+                </div>
+                <span class="kpi-icon bg-info-subtle text-info"><i class="bi bi-lightning-charge-fill"></i></span>
+            </div>
+        </div>
+    </div>
+    <div class="col-xl-3 col-md-4 col-sm-6">
+        <div class="card kpi-card kpi-success shadow-sm border-0 h-100">
+            <div class="card-body d-flex justify-content-between align-items-center">
+                <div>
+                    <div class="text-muted small fw-semibold">Total Pipeline Value</div>
+                    <div class="fs-3 fw-bold text-success mt-1">@Model.TotalPipelineValue.ToString("N2")</div>
+                </div>
+                <span class="kpi-icon bg-success-subtle text-success"><i class="bi bi-currency-rupee"></i></span>
+            </div>
+        </div>
+    </div>
+    <div class="col-xl-3 col-md-4 col-sm-6">
+        <div class="card kpi-card kpi-dark shadow-sm border-0 h-100">
+            <div class="card-body d-flex justify-content-between align-items-center">
+                <div>
+                    <div class="text-muted small fw-semibold">Total Opportunities</div>
+                    <div class="fs-3 fw-bold mt-1">@Model.TotalOpportunities</div>
+                </div>
+                <span class="kpi-icon bg-secondary-subtle text-dark"><i class="bi bi-briefcase-fill"></i></span>
+            </div>
+        </div>
+    </div>
+    <div class="col-xl-3 col-md-4 col-sm-6">
+        <div class="card kpi-card shadow-sm border-0 h-100">
+            <div class="card-body d-flex justify-content-between align-items-center">
+                <div>
+                    <div class="text-muted small fw-semibold">Open Opportunities</div>
+                    <div class="fs-3 fw-bold text-primary mt-1">@Model.OpenOpportunities</div>
+                </div>
+                <span class="kpi-icon bg-primary-subtle text-primary"><i class="bi bi-hourglass-split"></i></span>
+            </div>
+        </div>
+    </div>
+    <div class="col-xl-3 col-md-4 col-sm-6">
+        <div class="card kpi-card kpi-success shadow-sm border-0 h-100">
+            <div class="card-body d-flex justify-content-between align-items-center">
+                <div>
+                    <div class="text-muted small fw-semibold">Won Opportunities</div>
+                    <div class="fs-3 fw-bold text-success mt-1">@Model.WonOpportunities</div>
+                </div>
+                <span class="kpi-icon bg-success-subtle text-success"><i class="bi bi-trophy-fill"></i></span>
+            </div>
+        </div>
+    </div>
+    <div class="col-xl-3 col-md-4 col-sm-6">
+        <div class="card kpi-card kpi-danger shadow-sm border-0 h-100">
+            <div class="card-body d-flex justify-content-between align-items-center">
+                <div>
+                    <div class="text-muted small fw-semibold">Lost Opportunities</div>
+                    <div class="fs-3 fw-bold text-danger mt-1">@Model.LostOpportunities</div>
+                </div>
+                <span class="kpi-icon bg-danger-subtle text-danger"><i class="bi bi-x-circle-fill"></i></span>
+            </div>
+        </div>
+    </div>
+</div>
+
+<div class="row g-3">
+    <div class="col-lg-4 col-md-6">
+        <div class="card shadow-sm border-0 h-100">
+            <div class="card-header bg-white fw-semibold border-bottom-0 pt-3">
+                <i class="bi bi-pie-chart me-1 text-primary"></i>Lead Status
+            </div>
+            <div class="card-body">
+                <canvas id="leadStatusChart"></canvas>
+            </div>
+        </div>
+    </div>
+    <div class="col-lg-4 col-md-6">
+        <div class="card shadow-sm border-0 h-100">
+            <div class="card-header bg-white fw-semibold border-bottom-0 pt-3">
+                <i class="bi bi-bar-chart me-1 text-primary"></i>Opportunity Pipeline
+            </div>
+            <div class="card-body">
+                <canvas id="pipelineChart"></canvas>
+            </div>
+        </div>
+    </div>
+    <div class="col-lg-4 col-md-12">
+        <div class="card shadow-sm border-0 h-100">
+            <div class="card-header bg-white fw-semibold border-bottom-0 pt-3">
+                <i class="bi bi-graph-up-arrow me-1 text-success"></i>Monthly Sales (Won)
+            </div>
+            <div class="card-body">
+                <canvas id="monthlySalesChart"></canvas>
+            </div>
+        </div>
+    </div>
+</div>
+
+<script id="dashboardChartData" type="application/json">@Html.Raw(chartPayload)</script>
+
+@section Scripts {
+    <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.1/dist/chart.umd.min.js"></script>
+    <script src="~/js/dashboard-charts.js" asp-append-version="true"></script>
+}
